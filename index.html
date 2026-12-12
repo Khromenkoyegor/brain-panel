@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Мозок">
+<meta name="theme-color" content="#f6f8fb">
+<meta name="robots" content="noindex, nofollow">
+<title>Мозок</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f8fb; --paper:#ffffff; --ink:#14202e; --muted:#6b7a8c; --faint:#9aa7b6;
+  --line:#e3e9f0; --grid:rgba(31,111,235,.045);
+  --blue:#1f6feb; --blue-soft:#e8f0fe; --red:#d93636; --red-soft:#fdecec;
+  --green:#1a8a4a; --green-soft:#e6f5ec; --amber:#b7791f; --amber-soft:#fdf3e1;
+  --r:14px; --shadow:0 1px 2px rgba(20,32,46,.05),0 2px 8px rgba(20,32,46,.04);
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh;-webkit-font-smoothing:antialiased;overscroll-behavior-y:contain}
+h1,h2,h3,.disp{font-family:Unbounded,-apple-system,sans-serif;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit}
+.app{max-width:760px;margin:0 auto;padding:calc(var(--top) + 10px) 16px calc(var(--bottom) + 40px)}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.top h1{font-size:22px;margin:0;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.ib{width:40px;height:40px;border-radius:12px;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;flex:none;box-shadow:var(--shadow)}
+.ib svg{width:20px;height:20px}
+.ib.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:14px;font-weight:600;box-shadow:var(--shadow);flex:none}
+.pill svg{width:18px;height:18px}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+.cur{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:18px;box-shadow:var(--shadow);width:100%;text-align:left}
+.cur .lbl{font-size:12px;color:var(--muted)} .cur .nm{font-weight:650}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none;box-shadow:0 0 0 4px var(--blue-soft)}
+
+.sec{margin:22px 0 8px;display:flex;align-items:baseline;gap:8px}
+.sec h2{font-size:16px;margin:0;font-weight:700}
+.sec .n{font-size:13px;color:var(--muted);font-weight:600}
+.sec .hint{font-size:12px;color:var(--faint);margin-left:auto;text-align:right}
+.sec.red h2{color:var(--red)}
+.grp{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:14px 4px 6px}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.list>.row+.row,.list>.ent+.ent{border-top:1px solid var(--line)}
+.row{display:flex;gap:12px;padding:12px 14px;align-items:flex-start;background:var(--paper);transition:opacity .25s,transform .25s}
+.row.gone{opacity:0;transform:translateX(30px)}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid #c3cdd8;flex:none;margin-top:1px;display:grid;place-items:center;transition:.15s}
+.chk.urg{border-color:var(--red)}
+.chk.done{background:var(--green);border-color:var(--green)}
+.chk.done::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.body{flex:1;min-width:0}
+.ttl{font-size:15.5px;line-height:1.35;word-wrap:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:12.5px;color:var(--muted);align-items:center}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;background:#eef2f6;color:#46576b;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.red{background:var(--red-soft);color:var(--red)} .tag.blue{background:var(--blue-soft);color:var(--blue)}
+.tag.green{background:var(--green-soft);color:var(--green)} .tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.ghost{background:none;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.amt{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.amt.out{color:var(--ink)} .amt.in{color:var(--green)}
+.empty{padding:18px 14px;color:var(--muted);font-size:14px;text-align:center}
+.more{display:block;width:100%;padding:12px;text-align:center;color:var(--blue);font-weight:600;font-size:14px;border-top:1px solid var(--line)}
+
+.objs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.obj{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-height:96px;position:relative}
+.obj.isc{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),var(--shadow)}
+.obj .nm{font-weight:650;font-size:15.5px;line-height:1.3;padding-right:18px}
+.obj .st{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.obj .arrow{position:absolute;right:12px;top:14px;color:var(--faint)}
+details.fold{margin-top:10px}
+details.fold>summary{list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);padding:10px 4px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"›";display:inline-block;margin-right:8px;transition:.2s}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+
+.tabs{display:flex;gap:4px;background:#e9eef4;padding:4px;border-radius:12px;margin:14px 0 12px;position:sticky;top:calc(var(--top) + 4px);z-index:5;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;padding:9px 8px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs button.on{background:var(--paper);color:var(--ink);box-shadow:var(--shadow)}
+.tabs .c{font-size:11.5px;color:var(--faint);margin-left:3px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;color:var(--muted)} .stat .v{font-size:16px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat.red .v{color:var(--red)} .stat.green .v{color:var(--green)} .stat.blue .v{color:var(--blue)}
+.info{font-size:13.5px;color:var(--muted);margin:10px 2px 0;line-height:1.5}
+
+.day{font-size:12.5px;font-weight:700;color:var(--muted);margin:16px 4px 6px;display:flex;justify-content:space-between}
+.ent{padding:11px 14px}
+.ent .txt{font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+.ent .head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:4px}
+.ent.closed .txt{color:#3d4b5c}
+.sub2{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+.note{margin-top:6px;font-size:13.5px;background:#f4f7fa;border-radius:8px;padding:7px 9px;color:#3d4b5c}
+
+.search{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:0 14px;font-size:15px;outline:none;box-shadow:var(--shadow);margin:2px 0 10px}
+.search:focus{border-color:var(--blue)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{height:34px;padding:0 13px;border-radius:17px;background:var(--paper);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.foot{margin:28px 0 0;text-align:center;font-size:12.5px;color:var(--faint);line-height:1.6}
+.banner{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;font-weight:600}
+
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(15,25,40,.35);opacity:0;transition:opacity .2s;z-index:40}
+.veil.show{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--paper);border-radius:20px 20px 0 0;z-index:41;
+  padding:10px 18px calc(var(--bottom) + 18px);transform:translateY(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);max-width:760px;margin:0 auto}
+.sheet.show{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#d6dde5;margin:0 auto 12px}
+.sheet h3{font-size:17px;margin:0 0 6px;line-height:1.35}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn{height:48px;border-radius:12px;background:#eef2f6;font-weight:650;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;text-align:center}
+.btn.pri{background:var(--green);color:#fff} .btn.blue{background:var(--blue);color:#fff}
+.btn.red{background:var(--red-soft);color:var(--red)} .btn.wide{grid-column:1/-1}
+.btn:disabled{opacity:.5}
+.lbl2{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 6px}
+input[type=date]{height:48px;border-radius:12px;border:1px solid var(--line);padding:0 12px;width:100%;background:#fff;font-size:16px;-webkit-appearance:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--bottom) + 18px);transform:translate(-50%,calc(100% + 40px));visibility:hidden;width:min(92vw,440px);justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;font-size:14.5px;z-index:60;transition:transform .25s;max-width:calc(100vw - 24px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast span{flex:1;min-width:0}
+.toast button{color:#8ab4ff;font-weight:700;flex:none}
+
+.ptr{height:0;overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:13px;transition:height .2s}
+.login{max-width:420px;margin:12vh auto 0;text-align:center}
+.login p{color:var(--muted);line-height:1.5}
+.login input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);padding:0 14px;margin:14px 0 10px;font-size:16px}
+.skel{height:64px;border-radius:var(--r);background:linear-gradient(90deg,#eef2f6,#f7f9fb,#eef2f6);background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:10px}
+@keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="veil" id="veil" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+<div class="toast" id="toast"><span id="toastText"></span><button id="toastBtn" hidden>Повернути</button></div>
+
+<script>
+"use strict";
+const API = "https://snmuxtfgwarhkvfrsmfr.supabase.co/functions/v1/panel";
+const LS_KEY = "brain_panel_key", LS_HOME = "brain_panel_home";
+
+/* ---------- ключ ---------- */
+function readKeyFromUrl() {
+  const h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const q = new URLSearchParams(location.search);
+  return h.get("k") || h.get("key") || q.get("k") || "";
+}
+let KEY = readKeyFromUrl() || localStorage.getItem(LS_KEY) || "";
+if (KEY) localStorage.setItem(LS_KEY, KEY);
+
+/* ---------- утиліти ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v) => (v == null || v === "" ? null : Number(v));
+const money = (v) => { const n = num(v); return n == null ? "" : n.toLocaleString("uk-UA", { maximumFractionDigits: 2 }).replace(/,/g, ",") + " ₴"; };
+const MONTHS = ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const MONTHS_N = ["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+const WD = ["неділя","понеділок","вівторок","середа","четвер","пʼятниця","субота"];
+const WD_S = ["нд","пн","вт","ср","чт","пт","сб"];
+const D = (s) => { const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+const iso = (dt) => dt.toISOString().slice(0, 10);
+const addDays = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const diffDays = (a, b) => Math.round((D(a) - D(b)) / 86400000);
+const dmy = (s) => { if (!s) return ""; const d = D(s); return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCFullYear()).slice(2)}`; };
+const longDate = (s) => { const d = D(s); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+let TODAY = iso(new Date(Date.now() + 2 * 3600000)); // уточнюється з сервера (Київ)
+
+function dueLabel(due, time) {
+  if (!due) return "";
+  const n = diffDays(due, TODAY), t = time ? " " + time : "";
+  if (n < 0) return n === -1 ? "вчора" + t : `${-n} дн. тому (${dmy(due)})`;
+  if (n === 0) return "сьогодні" + t;
+  if (n === 1) return "завтра" + t;
+  if (n < 7) return WD[D(due).getUTCDay()] + t;
+  return longDate(due) + t;
+}
+const KIND = { task: "Задача", debt: "Борг", waiting: "Чекаю", event: "Подія", question: "Питання" };
+const OSTATUS = { lead: "Лід", estimate: "Кошторис", active: "В роботі", waiting: "Пауза", done: "Завершено", closed: "Закрито" };
+const EKIND = { worklog: "Робота", expense: "Витрата", income: "Надходження", status: "Статус", lesson: "Урок", knowledge: "Знання", decision: "Рішення", incident: "Інцидент", correction: "Виправлення", note: "Нотатка" };
+const ACT = { done: "виконано", cancel: "скасовано", move: "перенесено", reopen: "повернуто", to_idea: "в ідеї" };
+
+/* ---------- мережа ---------- */
+async function api(body) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-panel-key": KEY }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { const e = new Error(j.error || "Немає доступу"); e.auth = true; throw e; }
+  if (!r.ok || j.error) throw new Error(j.error || "Помилка " + r.status);
+  return j;
+}
+
+/* ---------- стан ---------- */
+const S = { view: "home", home: null, offline: false, obj: null, objId: null, tab: "tasks", arch: null, archObj: null, archFilter: "all", archQ: "", loading: false };
+const APP = $("#app");
+
+/* ---------- іконки ---------- */
+const I = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  arch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 002 2h10a2 2 0 002-2V9M10 13h4"/></svg>',
+  fan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7 2 0 3 2 2 4-1 1.6-3 2.5-6 3M14 12c4 0 7 1 7 4 0 2-2 3-4 2-1.6-1-2.5-3-3-6M12 14c0 4-1 7-4 7-2 0-3-2-2-4 1-1.6 3-2.5 6-3M10 12c-4 0-7-1-7-4 0-2 2-3 4-2 1.6 1 2.5 3 3 6"/></svg>',
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+};
+
+/* ---------- маршрутизація ---------- */
+function go(view, params = {}, push = true) {
+  Object.assign(S, { view }, params);
+  if (push) history.pushState({ view, ...params }, "", location.pathname + location.search + location.hash);
+  window.scrollTo(0, 0);
+  render();
+  if (view === "object") loadObject(S.objId);
+  if (view === "archive") loadArchive(S.archObj);
+}
+window.addEventListener("popstate", (e) => {
+  const st = e.state || { view: "home" };
+  closeSheet();
+  go(st.view, st, false);
+});
+
+/* ---------- завантаження ---------- */
+async function loadHome(quiet) {
+  if (!KEY) return render();
+  S.loading = true; if (!quiet) render(); else spinRefresh(true);
+  try {
+    const h = await api({ op: "home" });
+    S.home = h; S.offline = false; TODAY = h.today || TODAY;
+    localStorage.setItem(LS_HOME, JSON.stringify(h));
+  } catch (e) {
+    if (e.auth) { KEY = ""; localStorage.removeItem(LS_KEY); S.authError = e.message; }
+    else { const c = localStorage.getItem(LS_HOME); if (c) { S.home = JSON.parse(c); TODAY = S.home.today || TODAY; } S.offline = true; S.error = e.message; }
+  }
+  S.loading = false; spinRefresh(false);
+  if (S.view === "home") render();
+}
+async function loadObject(id) {
+  S.obj = null; render();
+  try { const o = await api({ op: "object", id }); if (S.objId === id) { S.obj = o; render(); } }
+  catch (e) { handleErr(e); }
+}
+async function loadArchive(objId) {
+  S.arch = null; render();
+  try {
+    let a;
+    try { a = await api({ op: "archive", id: objId || undefined }); }
+    catch (e) {
+      if (e.auth || !/Невідома операція/.test(e.message)) throw e;
+      a = await archiveFallback(objId); // сервер ще v1
+    }
+    if (S.archObj === objId) { S.arch = a; render(); }
+  } catch (e) { handleErr(e); }
+}
+async function archiveFallback(objId) {
+  const home = S.home || await api({ op: "home" });
+  const objs = (home.objects || []).filter((o) => objId ? o.id === objId : true);
+  const items = [];
+  for (const o of objs) {
+    if (!objId && !(o.open || o.status === "active" || o.status === "done" || o.status === "closed")) continue;
+    const d = await api({ op: "object", id: o.id });
+    (d.done || []).forEach((i) => items.push({ ...i, object: o.name, object_id: o.id }));
+  }
+  items.sort((a, b) => String(b.closed).localeCompare(String(a.closed)));
+  return { items, reserves: [], objects: objId ? [] : (home.objects || []).filter((o) => o.status === "done" || o.status === "closed"), partial: true };
+}
+function handleErr(e) {
+  if (e.auth) { KEY = ""; localStorage.removeItem(LS_KEY); S.authError = e.message; go("home", {}, false); return; }
+  toast("Немає звʼязку: " + e.message);
+}
+
+/* ---------- дії ---------- */
+async function act(action, item, extra = {}) {
+  try {
+    const r = await api({ op: "action", action, item_id: item.id, ...extra });
+    if (r && r.ok === false) throw new Error(r.error || "не вдалося");
+    return true;
+  } catch (e) { handleErr(e); return false; }
+}
+function removeLocal(id) {
+  if (S.home) S.home.items = (S.home.items || []).filter((i) => i.id !== id);
+  if (S.obj) S.obj.open = (S.obj.open || []).filter((i) => i.id !== id);
+}
+async function complete(item, rowEl) {
+  if (rowEl) { rowEl.querySelector(".chk")?.classList.add("done"); rowEl.classList.add("gone"); }
+  const ok = await act("done", item);
+  if (!ok) { render(); return; }
+  setTimeout(() => { removeLocal(item.id); render(); }, rowEl ? 250 : 0);
+  toast("Виконано: " + short(item.title), async () => {
+    if (await act("reopen", item)) { toast("Повернуто"); refreshAll(); }
+  });
+  refreshAll(true);
+}
+function refreshAll(quiet = true) {
+  loadHome(quiet);
+  if (S.view === "object" && S.objId) api({ op: "object", id: S.objId }).then((o) => { if (S.view === "object") { S.obj = o; render(); } }).catch(() => {});
+}
+const short = (s) => (s.length > 40 ? s.slice(0, 38) + "…" : s);
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(text, undo) {
+  const t = $("#toast"), b = $("#toastBtn");
+  $("#toastText").textContent = text;
+  b.hidden = !undo; b.onclick = () => { t.classList.remove("show"); undo && undo(); };
+  t.classList.add("show"); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), undo ? 5000 : 2500);
+}
+
+/* ---------- класифікація справ ---------- */
+function isUrgent(i) {
+  if (i.due_date && diffDays(i.due_date, TODAY) <= 1) return true;
+  if (i.priority === "urgent") return true;
+  if (i.priority === "high" && (!i.due_date || diffDays(i.due_date, TODAY) <= 3)) return true;
+  return false;
+}
+function urgentSort(a, b) {
+  const da = a.due_date || "9999", db = b.due_date || "9999";
+  if (da !== db) return da.localeCompare(db);
+  const p = { urgent: 0, high: 1, normal: 2, low: 3 };
+  return (p[a.priority] ?? 2) - (p[b.priority] ?? 2) || a.id - b.id;
+}
+
+/* ---------- рядок справи ---------- */
+function itemRow(i, opts = {}) {
+  const over = i.due_date && diffDays(i.due_date, TODAY) < 0;
+  const urg = isUrgent(i);
+  const m = [];
+  if (i.kind && i.kind !== "task") m.push(`<span class="tag ${i.kind === "debt" ? "amber" : ""}">${KIND[i.kind] || i.kind}</span>`);
+  if (i.kind === "debt" && i.amount) m.push(`<span class="amt">${i.debt_direction === "i_owe" ? "я винен " : "мені винні "}${money(i.amount)}</span>`);
+  else if (i.amount) m.push(`<span class="amt">${money(i.amount)}</span>`);
+  if (i.kind === "debt" && !i.amount) m.push(`<span>${i.debt_direction === "i_owe" ? "я винен" : "мені винні"}</span>`);
+  if (i.due_date) m.push(`<span class="tag ${over ? "red" : diffDays(i.due_date, TODAY) <= 1 ? "blue" : "ghost"}">${esc(dueLabel(i.due_date, i.due_time))}</span>`);
+  else if (i.priority === "urgent" || i.priority === "high") m.push(`<span class="tag red">${i.priority === "urgent" ? "терміново" : "важливо"}</span>`);
+  if (i.moves > 1) m.push(`<span title="переносилась">↻${i.moves}</span>`);
+  if (i.object && !opts.noObject) m.push(`<span>${esc(i.object)}</span>`);
+  if (i.contact) m.push(`<span>· ${esc(i.contact)}</span>`);
+  return `<div class="row" data-item="${i.id}">
+    <button class="chk ${urg ? "urg" : ""}" data-done="${i.id}" aria-label="Виконано"></button>
+    <div class="body" data-open-item="${i.id}"><div class="ttl">${esc(i.title)}</div><div class="meta">${m.join("")}</div></div>
+  </div>`;
+}
+
+/* ---------- головний екран ---------- */
+function renderHome() {
+  if (!KEY) return renderLogin();
+  const h = S.home;
+  const todayTxt = `${WD[D(TODAY).getUTCDay()]}, ${longDate(TODAY)}`;
+  let out = `<div class="ptr" id="ptr">Відпустіть, щоб оновити</div>
+  <div class="top"><div style="flex:1;min-width:0"><h1>Мозок</h1><div class="sub">${todayTxt}</div></div>
+    <button class="pill" data-go-archive>${I.arch}Архів</button>
+    <button class="ib" id="refresh" aria-label="Оновити">${I.fan}</button></div>`;
+  if (S.offline) out += `<div class="banner">Немає звʼязку — показано останні збережені дані</div>`;
+  if (!h) return out + `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+
+  if (h.current) out += `<button class="cur" data-obj="${h.current.id}"><span class="dot"></span><span style="flex:1"><div class="lbl">Поточний об'єкт</div><div class="nm">${esc(h.current.name)}</div></span>${I.chev}</button>`;
+
+  const items = h.items || [];
+  const urgent = items.filter(isUrgent).sort(urgentSort);
+  const rest = items.filter((i) => !isUrgent(i));
+  out += `<div class="sec red"><h2>Термінові</h2><span class="n">${urgent.length}</span><span class="hint">прострочене, сьогодні, завтра</span></div>`;
+  out += `<div class="card list">${urgent.length ? urgent.map((i) => itemRow(i)).join("") : `<div class="empty">Термінових немає 👌</div>`}</div>`;
+
+  const week = rest.filter((i) => i.due_date && diffDays(i.due_date, TODAY) <= 7).sort(urgentSort);
+  const later = rest.filter((i) => i.due_date && diffDays(i.due_date, TODAY) > 7).sort(urgentSort);
+  const nod = rest.filter((i) => !i.due_date).sort((a, b) => b.id - a.id);
+  out += `<div class="sec"><h2>Нетермінові</h2><span class="n">${rest.length}</span></div>`;
+  if (!rest.length) out += `<div class="card"><div class="empty">Порожньо</div></div>`;
+  const grp = (t, arr) => arr.length ? `<div class="grp">${t} · ${arr.length}</div><div class="card list">${arr.map((i) => itemRow(i)).join("")}</div>` : "";
+  out += grp("Цього тижня", week) + grp("Пізніше", later) + grp("Без дати", nod);
+
+  const objs = (h.objects || []).filter((o) => o.status !== "done" && o.status !== "closed");
+  const work = objs.filter((o) => o.status === "active" || o.is_current);
+  const pre = objs.filter((o) => !(o.status === "active" || o.is_current));
+  out += `<div class="sec"><h2>Об'єкти в роботі</h2><span class="n">${work.length}</span></div>`;
+  out += `<div class="objs">${work.map(objCard).join("")}</div>`;
+  if (pre.length) out += `<details class="fold"><summary>Кошторис і переговори · ${pre.length}</summary><div class="objs">${pre.map(objCard).join("")}</div></details>`;
+
+  out += `<div class="foot">Виконано за тиждень: ${h.done_week ?? 0}${h.ideas_open ? ` · ідей: ${h.ideas_open}` : ""}<br>Потягніть вниз або натисніть вентилятор, щоб оновити</div>`;
+  return out;
+}
+function objCard(o) {
+  const st = [];
+  if (o.overdue) st.push(`<span class="tag red">прострочено ${o.overdue}</span>`);
+  if (o.open) st.push(`<span class="tag">справ ${o.open}</span>`);
+  if (o.status !== "active") st.push(`<span class="tag ghost">${OSTATUS[o.status] || o.status}</span>`);
+  if (num(o.spent)) st.push(`<span class="tag ghost">витрачено ${money(o.spent)}</span>`);
+  return `<button class="obj ${o.is_current ? "isc" : ""}" data-obj="${o.id}">
+    <span class="arrow">${I.chev}</span>
+    <div class="nm">${o.is_current ? '<span class="dot" style="display:inline-block;margin-right:8px;vertical-align:1px"></span>' : ""}${esc(o.name)}</div>
+    ${o.last ? `<div class="sub2" style="margin:0">остання подія ${dmy(o.last)}</div>` : ""}
+    <div class="st">${st.join("")}</div></button>`;
+}
+
+/* ---------- вхід ---------- */
+function renderLogin() {
+  return `<div class="login"><h1 class="disp" style="font-size:24px">Мозок</h1>
+    ${S.authError ? `<div class="banner">${esc(S.authError)}</div>` : ""}
+    <p>Відкрийте панель за посиланням з бота: команда <b>/panel</b> у Telegram.<br>Або вставте ключ панелі сюди:</p>
+    <input id="keyIn" type="password" autocomplete="off" placeholder="Ключ панелі">
+    <button class="btn blue" style="width:100%" id="keyBtn">Увійти</button></div>`;
+}
+
+/* ---------- об'єкт ---------- */
+function renderObject() {
+  const o = S.obj, base = (S.home?.objects || []).find((x) => x.id === S.objId) || {};
+  const name = o?.object?.name || base.name || "Об'єкт";
+  let out = `<div class="top"><button class="ib" data-back>${I.back}</button>
+    <div style="flex:1;min-width:0"><h1>${esc(name)}</h1><div class="sub">${esc(OSTATUS[o?.object?.status || base.status] || "")}${o?.object?.is_current ? " · поточний" : ""}</div></div>
+    <button class="pill" data-go-archive="${S.objId}">${I.arch}Архів</button></div>`;
+  if (!o) return out + `<div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+  const ob = o.object || {};
+  const open = o.open || [], bal = o.balance || {};
+  const over = open.filter((i) => i.due_date && diffDays(i.due_date, TODAY) < 0).length;
+  out += `<div class="stats">
+    <div class="stat"><div class="k">Справ</div><div class="v">${open.length}</div></div>
+    <div class="stat ${over ? "red" : ""}"><div class="k">Прострочено</div><div class="v">${over}</div></div>
+    <div class="stat"><div class="k">Витрачено</div><div class="v">${money(bal.spent || 0)}</div></div></div>`;
+  const info = [ob.client && "Замовник: " + esc(ob.client), (ob.city || ob.address) && esc([ob.city, ob.address].filter(Boolean).join(", ")),
+    ob.started_on && "Початок: " + dmy(ob.started_on), ob.finished_on && "Завершено: " + dmy(ob.finished_on), o.work?.days && `Робочих днів: ${o.work.days}`].filter(Boolean);
+  if (info.length) out += `<div class="info">${info.join(" · ")}</div>`;
+  if (!ob.is_current && ob.status !== "done" && ob.status !== "closed") out += `<div class="info"><button style="color:var(--blue);font-weight:600" data-current="${ob.id}">${I.pin.replace("<svg", '<svg width="15" height="15" style="vertical-align:-2px;margin-right:4px"')}Зробити поточним</button></div>`;
+
+  const comments = objComments(o);
+  const tabs = [["tasks", "Справи", open.length], ["comments", "Коментарі", comments.length], ["money", "Фінанси", (o.money || []).length], ["chrono", "Хронологія", null]];
+  out += `<div class="tabs">${tabs.map(([k, t, c]) => `<button data-tab="${k}" class="${S.tab === k ? "on" : ""}">${t}${c != null ? `<span class="c">${c}</span>` : ""}</button>`).join("")}</div>`;
+  if (S.tab === "tasks") out += objTasks(o);
+  if (S.tab === "comments") out += objCommentsHtml(comments);
+  if (S.tab === "money") out += objMoney(o);
+  if (S.tab === "chrono") out += objChrono(o);
+  return out;
+}
+function objTasks(o) {
+  const open = [...(o.open || [])].sort(urgentSort);
+  const urg = open.filter(isUrgent), rest = open.filter((i) => !isUrgent(i));
+  let out = "";
+  if (!open.length) out += `<div class="card"><div class="empty">Відкритих справ немає</div></div>`;
+  if (urg.length) out += `<div class="grp" style="color:var(--red)">Термінові · ${urg.length}</div><div class="card list">${urg.map((i) => itemRow(i, { noObject: true })).join("")}</div>`;
+  if (rest.length) out += `<div class="grp">Нетермінові · ${rest.length}</div><div class="card list">${rest.map((i) => itemRow(i, { noObject: true })).join("")}</div>`;
+  const done = o.done || [];
+  if (done.length) out += `<div class="info" style="text-align:center;margin-top:16px">Виконані й скасовані (${done.length}${done.length >= 40 ? "+" : ""}) — у кнопці <b>Архів</b> угорі</div>`;
+  return out;
+}
+function objComments(o) {
+  const a = (o.notes || []).map((n) => ({ date: n.date, title: n.title, text: n.text, kind: "note" }));
+  (o.timeline || []).filter((t) => t.kind === "note").forEach((t) => a.push({ date: t.date, text: t.text, kind: "note" }));
+  return a.sort((x, y) => String(y.date).localeCompare(String(x.date)));
+}
+function objCommentsHtml(list) {
+  if (!list.length) return `<div class="card"><div class="empty">Коментарів поки немає. Надиктуйте боту «Нотатка …» з назвою об'єкта.</div></div>`;
+  return byDay(list, (n) => `<div class="ent">${n.title ? `<div style="font-weight:650;margin-bottom:2px">${esc(n.title)}</div>` : ""}<div class="txt">${esc(n.text)}</div></div>`);
+}
+function byDay(list, fn, dateKey = "date") {
+  let out = "", cur = null, buf = [];
+  const flush = () => { if (buf.length) out += `<div class="day"><span>${cur ? dmy(cur) + " · " + WD_S[D(cur).getUTCDay()] : "Без дати"}</span></div><div class="card list">${buf.join("")}</div>`; buf = []; };
+  for (const x of list) { const d = x[dateKey] || null; if (d !== cur) { flush(); cur = d; } buf.push(fn(x)); }
+  flush();
+  return out.replace(/<div class="card list">/g, '<div class="card list ents">');
+}
+function objMoney(o) {
+  const b = o.balance || {}, id = S.objId;
+  let out = `<div class="stats">
+    <div class="stat green"><div class="k">Надійшло</div><div class="v">${money(b.income || 0)}</div></div>
+    <div class="stat"><div class="k">Витрачено</div><div class="v">${money(b.spent || 0)}</div></div>
+    <div class="stat blue"><div class="k">Вільно</div><div class="v">${money(b.free || 0)}</div></div></div>`;
+  const extra = [];
+  if (num(b.reserved)) extra.push(`відкладено (резерви): ${money(b.reserved)}`);
+  if (num(b.from_others)) extra.push(`за цей об'єкт заплачено з інших коштів: ${money(b.from_others)}`);
+  if (num(b.for_others)) extra.push(`з коштів цього об'єкта заплачено за інші: ${money(b.for_others)}`);
+  if (extra.length) out += `<div class="info">${extra.join("<br>")}</div>`;
+
+  const debts = (o.open || []).filter((i) => i.kind === "debt");
+  const res = o.reserves || [];
+  out += `<div class="sec"><h2>Активні розрахунки</h2><span class="n">${debts.length + res.length}</span><span class="hint">після закриття — в архів</span></div>`;
+  if (!debts.length && !res.length) out += `<div class="card"><div class="empty">Відкритих боргів і резервів немає</div></div>`;
+  else out += `<div class="card list">${debts.map((i) => itemRow({ ...i, debt_direction: i.debt_direction }, { noObject: true })).join("")}${res.map((r) => `<div class="row"><div class="body"><div class="ttl">${esc(r.text || r.purpose)}</div><div class="meta"><span class="tag amber">Резерв</span><span class="amt">${money(r.amount)}</span><span>${dmy(r.date)}</span></div></div></div>`).join("")}</div>`;
+
+  const m = o.money || [];
+  out += `<div class="sec"><h2>Хронологія грошей</h2><span class="n">${m.length}</span></div>`;
+  if (!m.length) out += `<div class="card"><div class="empty">Записів про гроші немає</div></div>`;
+  else {
+    out += byDay(m, (e) => {
+      const inc = e.dir === "in";
+      const src = e.source_id && e.source_id !== id ? `<span>з коштів: ${esc(e.source)}</span>` : "";
+      const other = e.object_id && e.object_id !== id ? `<span>за об'єкт: ${esc(e.object)}</span>` : "";
+      return `<div class="ent"><div class="head"><span class="tag ${inc ? "green" : ""}">${inc ? "Надходження" : esc(e.category || "Витрата")}</span><span class="amt ${inc ? "in" : "out"}">${e.amount != null ? (inc ? "+" : "−") + money(e.amount) : ""}</span></div>
+        <div class="txt">${esc(e.text)}</div><div class="meta">${e.who ? `<span>${esc(e.who)}</span>` : ""}${src}${other}</div></div>`;
+    });
+  }
+  return out;
+}
+function objChrono(o) {
+  const all = [];
+  (o.timeline || []).forEach((t) => all.push({ date: t.date, sort: t.id, h: `<span class="tag ${t.kind === "incident" ? "red" : t.kind === "worklog" ? "blue" : ""}">${EKIND[t.kind] || t.kind}</span>`, text: t.text }));
+  (o.notes || []).forEach((n) => all.push({ date: n.date, sort: n.id, h: `<span class="tag">Коментар</span>`, text: (n.title ? n.title + "\n" : "") + n.text }));
+  (o.money || []).forEach((e) => all.push({ date: e.date, sort: e.id, h: `<span class="tag ${e.dir === "in" ? "green" : ""}">${e.dir === "in" ? "Надходження" : esc(e.category || "Витрата")}</span><span class="amt ${e.dir === "in" ? "in" : ""}">${e.amount != null ? (e.dir === "in" ? "+" : "−") + money(e.amount) : ""}</span>`, text: e.text }));
+  (o.done || []).forEach((i) => all.push({ date: i.closed, sort: 0, h: `<span class="tag ${i.status === "done" ? "green" : ""}">${i.status === "done" ? "Виконано" : "Скасовано"}</span>`, text: i.title + (i.note && i.note !== "Виконано" && i.note !== "Панель" ? "\n— " + i.note : ""), closed: true }));
+  all.sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.sort - a.sort);
+  if (!all.length) return `<div class="card"><div class="empty">Хронологія порожня</div></div>`;
+  const out = byDay(all, (x) => `<div class="ent ${x.closed ? "closed" : ""}"><div class="head" style="justify-content:flex-start;gap:8px">${x.h}</div><div class="txt">${esc(x.text)}</div></div>`);
+  return out + (o.work?.days ? `<div class="info" style="text-align:center">Табель: ${o.work.days} роб. дн. (${dmy(o.work.from)} – ${dmy(o.work.to)}), людино-днів: ${o.work.person_days}</div>` : "");
+}
+
+/* ---------- архів ---------- */
+function renderArchive() {
+  const objName = S.archObj ? ((S.home?.objects || []).find((x) => x.id === S.archObj)?.name || S.obj?.object?.name || "Об'єкт") : null;
+  let out = `<div class="top"><button class="ib" data-back>${I.back}</button>
+    <div style="flex:1;min-width:0"><h1>Архів</h1><div class="sub">${objName ? esc(objName) : "усе виконане, скасоване й закрите"}</div></div></div>`;
+  const a = S.arch;
+  if (!a) return out + `<div class="skel"></div><div class="skel"></div>`;
+  const isMoney = (i) => i.kind === "debt" || num(i.amount);
+  const filters = [["all", "Усе"], ["tasks", "Справи"], ["money", "Фінанси"]];
+  if (!S.archObj) filters.push(["objects", "Об'єкти"]);
+  out += `<input class="search" id="archQ" type="search" placeholder="Пошук в архіві" value="${esc(S.archQ)}">`;
+  out += `<div class="chips">${filters.map(([k, t]) => `<button data-af="${k}" class="${S.archFilter === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+  if (a.partial) out += `<div class="info">Скорочений архів: до 40 записів на об'єкт, без тегів і дати створення.</div>`;
+
+  const q = S.archQ.trim().toLowerCase();
+  const match = (...f) => !q || f.some((x) => String(x ?? "").toLowerCase().includes(q));
+  const f = S.archFilter;
+  let items = (a.items || []).filter((i) => match(i.title, i.details, i.note, i.object, i.contact, (i.tags || []).join(" ")));
+  if (f === "tasks") items = items.filter((i) => !isMoney(i));
+  if (f === "money") items = items.filter(isMoney);
+  if (f === "objects") items = [];
+  const res = f === "all" || f === "money" ? (a.reserves || []).filter((r) => match(r.text, r.purpose, r.object, r.note)).map((r) => ({ ...r, _res: true, title: r.text || r.purpose })) : [];
+  const objs = f === "all" || f === "objects" ? (a.objects || []).filter((o) => match(o.name)) : [];
+
+  if (objs.length) out += `<div class="sec"><h2>Закриті об'єкти</h2><span class="n">${objs.length}</span></div><div class="objs">${objs.map((o) => objCard({ ...o, open: 0 })).join("")}</div>`;
+  const list = [...items, ...res].sort((x, y) => String(y.closed || "").localeCompare(String(x.closed || "")));
+  if (f !== "objects") {
+    if (objs.length && list.length) out += `<div class="sec"><h2>Справи й розрахунки</h2><span class="n">${list.length}</span></div>`;
+    if (!list.length && !objs.length) out += `<div class="card"><div class="empty">Нічого не знайдено</div></div>`;
+    let cur = "", buf = [];
+    const flush = () => { if (buf.length) out += `<div class="day"><span>${cur}</span><span>${buf.length}</span></div><div class="card list">${buf.join("")}</div>`; buf = []; };
+    for (const x of list) {
+      const d = x.closed ? D(x.closed) : null;
+      const m = d ? `${MONTHS_N[d.getUTCMonth()]} ${d.getUTCFullYear()}` : "Без дати закриття";
+      if (m !== cur) { flush(); cur = m; }
+      buf.push(archRow(x));
+    }
+    flush();
+  }
+  return out;
+}
+function archRow(i) {
+  const st = i._res ? `<span class="tag amber">Резерв закрито</span>` : `<span class="tag ${i.status === "done" ? "green" : ""}">${i.status === "done" ? "Виконано" : "Скасовано"}</span>`;
+  const m = [st];
+  if (!i._res && i.kind && i.kind !== "task") m.push(`<span class="tag">${KIND[i.kind] || i.kind}</span>`);
+  if (num(i.amount)) m.push(`<span class="amt">${money(i.amount)}</span>`);
+  (i.tags || []).forEach((t) => m.push(`<span class="tag ghost">#${esc(t)}</span>`));
+  const dates = [i.created && "додано " + dmy(i.created), i.closed && "закрито " + dmy(i.closed)].filter(Boolean).join(" · ");
+  const who = [S.archObj ? null : i.object, i.contact].filter(Boolean).map(esc).join(" · ");
+  const note = i.note && !["Виконано", "Панель"].includes(i.note) ? `<div class="note">${esc(i.note)}</div>` : "";
+  return `<div class="ent closed" data-arch="${i._res ? "r" : "i"}${i.id}">
+    <div class="txt">${esc(i.title)}</div>
+    <div class="meta">${m.join("")}</div>
+    <div class="sub2">${dates}${who ? " · " + who : ""}</div>${note}</div>`;
+}
+
+/* ---------- аркуш справи ---------- */
+function findItem(id) {
+  return (S.home?.items || []).find((i) => i.id === id) || (S.obj?.open || []).find((i) => i.id === id);
+}
+function openItemSheet(item) {
+  const over = item.due_date && diffDays(item.due_date, TODAY) < 0;
+  const mon = (() => { const d = D(TODAY).getUTCDay(); return addDays(TODAY, ((8 - d) % 7) || 7); })();
+  const kv = [];
+  kv.push(["Тип", KIND[item.kind] || item.kind]);
+  if (item.due_date) kv.push(["Термін", `<span style="color:${over ? "var(--red)" : "inherit"}">${dmy(item.due_date)}${item.due_time ? " " + item.due_time : ""} (${esc(dueLabel(item.due_date))})</span>`]);
+  if (item.amount) kv.push(["Сума", `${money(item.amount)}${item.kind === "debt" ? (item.debt_direction === "i_owe" ? " — я винен" : " — мені винні") : ""}`]);
+  if (item.object) kv.push(["Об'єкт", esc(item.object)]);
+  if (item.contact) kv.push(["Хто", esc(item.contact)]);
+  if (item.created) kv.push(["Додано", dmy(item.created)]);
+  if (item.moves) kv.push(["Переносилась", item.moves + " раз(и)"]);
+  showSheet(`<div class="grab"></div><h3>${esc(item.title)}</h3>
+    ${item.details ? `<div class="note" style="white-space:pre-wrap">${esc(item.details)}</div>` : ""}
+    <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <div class="acts"><button class="btn pri wide" data-s="done">✓ Виконано</button></div>
+    <div class="lbl2">Перенести</div>
+    <div class="acts">
+      <button class="btn" data-move="${TODAY}">Сьогодні</button><button class="btn" data-move="${addDays(TODAY, 1)}">Завтра</button>
+      <button class="btn" data-move="${mon}">Понеділок</button><button class="btn" data-move="${addDays(item.due_date && !over ? item.due_date : TODAY, 7)}">+7 днів</button>
+      <input type="date" class="wide" id="moveDate" style="grid-column:1/-1" value="${item.due_date || ""}" min="${TODAY}">
+    </div>
+    <div class="acts"><button class="btn red wide" data-s="cancel">Скасувати справу (піде в архів)</button></div>`);
+  const sh = $("#sheet");
+  sh.querySelector('[data-s="done"]').onclick = () => { closeSheet(); complete(item, document.querySelector(`[data-item="${item.id}"]`)); };
+  sh.querySelector('[data-s="cancel"]').onclick = async (ev) => {
+    const b = ev.currentTarget;
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Точно скасувати? Натисніть ще раз"; return; }
+    closeSheet(); removeLocal(item.id); render();
+    if (await act("cancel", item)) toast("Скасовано: " + short(item.title), async () => { if (await act("reopen", item)) { toast("Повернуто"); refreshAll(); } });
+    refreshAll();
+  };
+  const move = async (date) => {
+    closeSheet();
+    if (await act("move", item, { date })) { toast("Перенесено на " + dueLabel(date)); refreshAll(); }
+  };
+  sh.querySelectorAll("[data-move]").forEach((b) => (b.onclick = () => move(b.dataset.move)));
+  sh.querySelector("#moveDate").onchange = (e) => e.target.value && move(e.target.value);
+}
+function openArchSheet(i, isRes) {
+  const kv = [];
+  if (!isRes) kv.push(["Тип", KIND[i.kind] || i.kind], ["Стан", i.status === "done" ? "Виконано" : "Скасовано"]);
+  if (num(i.amount)) kv.push(["Сума", money(i.amount)]);
+  if (i.object) kv.push(["Об'єкт", esc(i.object)]);
+  if (i.contact) kv.push(["Хто", esc(i.contact)]);
+  if (i.created) kv.push(["Додано", dmy(i.created)]);
+  if (i.due_date) kv.push(["Термін був", dmy(i.due_date)]);
+  if (i.closed) kv.push(["Закрито", dmy(i.closed)]);
+  if (i.tags?.length) kv.push(["Теги", i.tags.map((t) => "#" + esc(t)).join(" ")]);
+  const ev = (i.events || []).map((e) => `${dmy(e.date)} — ${ACT[e.action] || e.action}${e.to ? " на " + dmy(e.to) : ""}${e.source === "claude_chat" ? " (чат)" : ""}`);
+  showSheet(`<div class="grab"></div><h3>${esc(i.title || i.text)}</h3>
+    ${i.details ? `<div class="note" style="white-space:pre-wrap">${esc(i.details)}</div>` : ""}
+    <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    ${i.note ? `<div class="lbl2">Коментар при закритті</div><div class="note">${esc(i.note)}</div>` : ""}
+    ${ev.length ? `<div class="lbl2">Історія змін</div><div class="sub2">${ev.join("<br>")}</div>` : ""}
+    ${!isRes ? `<div class="acts"><button class="btn wide" data-reopen>↩︎ Повернути в роботу</button></div>` : ""}
+    <div class="acts"><button class="btn wide" data-close>Закрити</button></div>`);
+  const sh = $("#sheet");
+  sh.querySelector("[data-close]").onclick = closeSheet;
+  const ro = sh.querySelector("[data-reopen]");
+  if (ro) ro.onclick = async (e) => {
+    const b = e.currentTarget;
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Справа знову стане відкритою. Натисніть ще раз"; return; }
+    closeSheet();
+    if (await act("reopen", i)) { toast("Повернуто в роботу"); loadArchive(S.archObj); loadHome(true); }
+  };
+}
+function showSheet(html) {
+  const v = $("#veil"), s = $("#sheet");
+  s.innerHTML = html; v.hidden = s.hidden = false;
+  requestAnimationFrame(() => { v.classList.add("show"); s.classList.add("show"); });
+}
+function closeSheet() {
+  const v = $("#veil"), s = $("#sheet");
+  v.classList.remove("show"); s.classList.remove("show");
+  setTimeout(() => { if (!s.classList.contains("show")) { v.hidden = s.hidden = true; } }, 250);
+}
+$("#veil").onclick = closeSheet;
+
+/* ---------- рендер і події ---------- */
+function render() {
+  APP.innerHTML = S.view === "object" ? renderObject() : S.view === "archive" ? renderArchive() : renderHome();
+  const q = $("#archQ");
+  if (q) q.oninput = (e) => { S.archQ = e.target.value; const pos = e.target.selectionStart; render(); const n = $("#archQ"); n.focus(); n.setSelectionRange(pos, pos); };
+  const kb = $("#keyBtn");
+  if (kb) kb.onclick = () => { const v = $("#keyIn").value.trim(); if (!v) return; KEY = v; localStorage.setItem(LS_KEY, v); S.authError = null; loadHome(); };
+}
+function spinRefresh(on) { const r = $("#refresh"); if (r) r.firstElementChild?.classList.toggle("spin", on); }
+
+APP.addEventListener("click", async (e) => {
+  const t = e.target.closest("button,[data-open-item],[data-arch]");
+  if (!t) return;
+  if (t.dataset.done) { const it = findItem(+t.dataset.done); if (it) complete(it, t.closest(".row")); return; }
+  if (t.dataset.openItem) { const it = findItem(+t.dataset.openItem); if (it) openItemSheet(it); return; }
+  if (t.dataset.arch) {
+    const isR = t.dataset.arch[0] === "r", id = +t.dataset.arch.slice(1);
+    const it = (isR ? S.arch?.reserves : S.arch?.items)?.find((x) => x.id === id);
+    if (it) openArchSheet(it, isR); return;
+  }
+  if (t.dataset.obj) { go("object", { objId: +t.dataset.obj, tab: "tasks", obj: null }); return; }
+  if ("goArchive" in t.dataset) { go("archive", { archObj: t.dataset.goArchive ? +t.dataset.goArchive : null, archFilter: "all", archQ: "", arch: null }); return; }
+  if ("back" in t.dataset) { history.length > 1 && history.state ? history.back() : go("home", {}, false); return; }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; render(); return; }
+  if (t.dataset.af) { S.archFilter = t.dataset.af; render(); return; }
+  if (t.dataset.current) {
+    try { await api({ op: "action", action: "current", object_id: +t.dataset.current }); toast("Тепер це поточний об'єкт"); refreshAll(); } catch (er) { handleErr(er); }
+    return;
+  }
+  if (t.id === "refresh") { refreshAll(true); return; }
+});
+
+/* потягнути вниз для оновлення */
+(() => {
+  let y0 = null, dy = 0;
+  window.addEventListener("touchstart", (e) => { y0 = window.scrollY <= 0 && S.view === "home" ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    const p = $("#ptr"); if (p) { p.style.height = Math.min(Math.max(dy - 20, 0), 50) + "px"; p.textContent = dy > 90 ? "Відпустіть, щоб оновити" : "Потягніть, щоб оновити"; }
+  }, { passive: true });
+  window.addEventListener("touchend", () => { const p = $("#ptr"); if (p) p.style.height = "0"; if (y0 != null && dy > 90) refreshAll(true); y0 = null; });
+})();
+
+/* оновлення при поверненні в застосунок */
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (Date.now() - hiddenAt > 60000) refreshAll(true);
+});
+
+history.replaceState({ view: "home" }, "", location.pathname + location.search + location.hash);
+{ const c = localStorage.getItem(LS_HOME); if (c && KEY) { try { S.home = JSON.parse(c); TODAY = S.home.today || TODAY; } catch (_) {} } }
+render();
+loadHome(!!S.home);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
